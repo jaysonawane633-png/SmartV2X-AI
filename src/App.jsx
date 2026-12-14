@@ -171,6 +171,31 @@ function App() {
       )
     : null
 
+  // Prototype proximity warning
+  const warning = distance === null
+    ? {
+        level: 'Waiting',
+        color: '#64748b',
+        message: 'Waiting for both vehicles GPS'
+      }
+    : distance <= 10
+    ? {
+        level: 'DANGER',
+        color: '#dc2626',
+        message: 'Vehicles are very close. Check surroundings!'
+      }
+    : distance <= 30
+    ? {
+        level: 'CAUTION',
+        color: '#d97706',
+        message: 'Another vehicle is nearby. Stay alert!'
+      }
+    : {
+        level: 'SAFE',
+        color: '#16a34a',
+        message: 'No close vehicle detected.'
+      }
+
   function formatSpeed(speed) {
     if (speed === null || speed === undefined || speed < 0) {
       return 'Unavailable'
@@ -210,6 +235,24 @@ function App() {
             <h3>Online Vehicles</h3>
             <h2>{vehicles.length}</h2>
           </div>
+        </section>
+
+        <section className="card">
+          <h3>🚨 Vehicle Collision Warning</h3>
+
+          <h2 style={{ color: warning.color }}>
+            {warning.level}
+          </h2>
+
+          <p>{warning.message}</p>
+
+          {distance !== null && (
+            <p>Vehicle distance: {distance.toFixed(1)} metres</p>
+          )}
+
+          <p>
+            Warning type: GPS-based proximity alert prototype
+          </p>
         </section>
 
         <section className="card">
