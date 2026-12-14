@@ -21,7 +21,6 @@ function calculateDistance(lat1, lon1, lat2, lon2) {
 function App() {
   const socketRef = useRef(null)
   const watchIdRef = useRef(null)
-  const locationRef = useRef(null)
 
   const [gps, setGps] = useState('Waiting')
   const [location, setLocation] = useState(null)
@@ -64,7 +63,7 @@ function App() {
 
     setV2v('Connecting...')
 
-    const ws = new WebSocket(`ws://${window.location.hostname}:3001`)
+    const ws = new WebSocket('wss://smartv2x-ai.onrender.com')
     socketRef.current = ws
 
     ws.onopen = () => setV2v('Connected')
@@ -123,7 +122,6 @@ function App() {
           speed: position.coords.speed
         }
 
-        locationRef.current = current
         setLocation(current)
         setGps('Connected')
         sendGPS(current)
@@ -177,6 +175,7 @@ function App() {
     if (speed === null || speed === undefined || speed < 0) {
       return 'Unavailable'
     }
+
     return `${(speed * 3.6).toFixed(1)} km/h`
   }
 
@@ -215,6 +214,7 @@ function App() {
 
         <section className="card">
           <h3>My Vehicle GPS</h3>
+
           {location ? (
             <>
               <p>Latitude: {location.latitude.toFixed(6)}</p>
@@ -225,21 +225,26 @@ function App() {
           ) : (
             <p>Waiting for GPS...</p>
           )}
+
           <button onClick={startGPS}>Start GPS Monitoring</button>
         </section>
 
         <section className="card">
           <h3>V2V Communication</h3>
           <p>Connection: {v2v}</p>
+
           <button onClick={connectV2V}>Connect V2V Server</button>
 
           <h3>Send Vehicle Message</h3>
+
           <input
             value={message}
             onChange={event => setMessage(event.target.value)}
             placeholder="Enter warning or message"
           />
+
           <br /><br />
+
           <button onClick={sendMessage}>Send Message</button>
 
           <h3>Latest Received Message</h3>
@@ -248,7 +253,13 @@ function App() {
 
         <section className="card">
           <h3>Live Connected Vehicles</h3>
-          <p>Last server update: {lastUpdate ? lastUpdate.toLocaleTimeString() : 'Waiting...'}</p>
+
+          <p>
+            Last server update:{' '}
+            {lastUpdate
+              ? lastUpdate.toLocaleTimeString()
+              : 'Waiting...'}
+          </p>
 
           {vehicles.length === 0 ? (
             <p>No vehicles connected.</p>
@@ -258,6 +269,7 @@ function App() {
                 <h3>{vehicle.vehicleId}</h3>
                 <p>Status: Online</p>
                 <p>GPS: {vehicle.gps ? 'Available' : 'Unavailable'}</p>
+
                 {vehicle.gps && (
                   <>
                     <p>Latitude: {vehicle.gps.latitude.toFixed(6)}</p>
@@ -266,7 +278,11 @@ function App() {
                     <p>Accuracy: ±{vehicle.gps.accuracy} metres</p>
                   </>
                 )}
-                <p>Last communication: {new Date(vehicle.lastSeen).toLocaleTimeString()}</p>
+
+                <p>
+                  Last communication:{' '}
+                  {new Date(vehicle.lastSeen).toLocaleTimeString()}
+                </p>
               </div>
             ))
           )}
@@ -274,13 +290,18 @@ function App() {
 
         <section className="card">
           <h3>Vehicle Distance Monitoring</h3>
+
           {distance !== null ? (
             <>
               <h2>{distance.toFixed(1)} metres</h2>
-              <p>Straight-line GPS distance to {primaryOther.vehicleId}</p>
+              <p>
+                Straight-line GPS distance to {primaryOther.vehicleId}
+              </p>
             </>
           ) : (
-            <p>Waiting for both vehicles to share GPS coordinates.</p>
+            <p>
+              Waiting for both vehicles to share GPS coordinates.
+            </p>
           )}
         </section>
 
